@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T59 VECTOR CRM Glass — a revision preview carries the quarter over the plan</title>
+<link rel="stylesheet" href="_shared/nocturne.css">
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* the whole CRM screen from ../, in Nocturne type; no grid on the app screen */
+  #stage{background:#080D16}
+  #stage .vg{position:absolute;left:0;top:0}
+  body.autoplay #stage :focus-visible{outline:none}
+  body.autoplay #li-cursor{transition:none}
+  #li-cursor svg{transform:scale(1.5);transform-origin:4px 3px}
+  #li-cursor.down svg{transform:scale(1.3)}
+  .li-ripple{display:none}
+  #stage .vg-nav.li-hover{background:rgba(205,222,255,.07);color:var(--ink)}
+  #stage .vg-btn.li-hover{filter:brightness(1.12)}
+  #stage .vg-irow.is-link.li-hover{background:rgba(124,196,255,.16)}
+</style>
+</head>
+<body>
+<div id="stage" data-title="T59 VECTOR CRM Glass" data-url="veraetogrex-portfolio.github.io/vector-crm-glass">
+  <section class="vg" aria-label="VECTOR CRM" data-assets="../assets/"></section>
+</div>
+<script src="_shared/stage.js"></script>
+<script src="../script.js"></script>
+<script>
+const app = document.querySelector('.vg').vg;
+const at = (sel, dx = 0, dy = 0) => { const r = Stage.rect(document.querySelector(sel)); return [r.cx + dx, r.cy + dy]; };
+const OUT_IN = [1478, 470], OUT_END = [-64, 160];   // the hand comes in from the right edge and leaves past the sidebar: frame 0 and the last 18 frames have no cursor
+// three screens on the VECTOR grid (102 BPM), the beats of T58: View forecast at frame 88, the Harbor & Pine row at 300,
+// Preview revision at 406, Overview at 653; everything still from 732 (the tail: 732–749 equal frame 0).
+// The UI answers on the click (the press lands 70 ms before it). Camera keys live in _reels/T59/reel.json.
+const F = f => f * 1000 / 60;
+Stage.init({
+  reset: () => app.reset(),
+  cursorStart: OUT_IN,
+  async demo(s) {
+    const t0 = performance.now() + (s.autoplay ? 35 : 0);   // the reel runner shoots frame 0 40 ms after the demo starts: count frames from frame 0
+    s.cursor.set(...OUT_IN);
+    // Overview: the hand goes to View forecast on the Q4 forecast card
+    await s.until(t0, F(14));
+    await s.move(at('.vg-q4-go', 6, 2), F(88) - F(14) - 80, { arc: .06 });
+    await s.until(t0, F(88) - 70);
+    await s.click(null, { hold: 70 });                    // frame 88: Forecast
+    // Forecast: past the sum and the bar, down the list to Harbor & Pine
+    await s.until(t0, F(130));
+    await s.move([560, 300], F(200) - F(130), { arc: .04 });
+    await s.until(t0, F(222));
+    await s.move(at('[data-open-deal]', 40, 0), F(300) - F(222) - 80, { arc: .04 });
+    await s.until(t0, F(300) - 70);
+    await s.click(null, { hold: 70 });                    // frame 300: the deal page
+    // Deal: to Preview revision, next to the seats and the Best case bar
+    await s.until(t0, F(330));
+    await s.move(at('[data-preview]', 10, 2), F(406) - F(330) - 80, { arc: .05 });
+    await s.until(t0, F(406) - 70);
+    await s.click(null, { hold: 70 });                    // frame 406: 60 seats, $36,000, +$12,000 over the plan
+    await s.move([700, 700], 520, { arc: .04 });          // clear of the seats, the formula and the bar
+    await s.until(t0, F(600));
+    await s.move(at('[data-go="overview"].vg-nav', -20, 0), F(653) - F(600) - 80, { arc: .05 });
+    await s.until(t0, F(653) - 70);
+    await s.click(null, { hold: 70 });                    // frame 653: Overview, as on frame 0; the preview closes
+    await s.move(OUT_END, F(712) - F(653) - 80, { arc: .06 });
+    s.cursor.hide();
+    await s.until(t0, F(768));
+  },
+});
+</script>
+</body>
+</html>
